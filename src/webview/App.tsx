@@ -8,11 +8,14 @@ import { BlockNoteView } from '@blocknote/mantine';
 import {
   BlockNoteSchema,
   defaultBlockSpecs,
-  createCodeBlockSpec,
 } from '@blocknote/core';
 import { createHighlighter, createJavaScriptRegexEngine } from 'shiki';
 import { mermaidBlockSpec } from './MermaidBlock';
 import { imageBlockSpec } from './ImageBlock';
+import {
+  createCopyableCodeBlockSpec,
+  handleCodeBlockClipboardEvent,
+} from './codeBlockSpec';
 import { vscode } from './vscodeApi';
 import '@blocknote/mantine/style.css';
 import './styles.css';
@@ -24,7 +27,7 @@ const schema = BlockNoteSchema.create({
     mermaid: mermaidBlockSpec(),
     ...defaultBlockSpecsWithoutImage,
     image: imageBlockSpec(),
-    codeBlock: createCodeBlockSpec({
+    codeBlock: createCopyableCodeBlockSpec({
       defaultLanguage: 'text',
       supportedLanguages: {
         text: { name: 'Plain Text', aliases: ['txt', 'plaintext'] },
@@ -60,6 +63,7 @@ const formatDate = (date: Date): string =>
 
 export default function App() {
   const editor = useCreateBlockNote({ schema });
+  const editorContainerRef = useRef<HTMLDivElement | null>(null);
   const isInternalUpdate = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -93,6 +97,27 @@ export default function App() {
     window.addEventListener('message', handleMessage);
     vscode.postMessage({ type: 'ready' });
     return () => window.removeEventListener('message', handleMessage);
+  }, [editor]);
+
+  useEffect(() => {
+    const container = editorContainerRef.current;
+    if (!container) {
+      return;
+    }
+
+    const onCopy = (event: ClipboardEvent) => {
+      handleCodeBlockClipboardEvent(event, editor, false);
+    };
+    const onCut = (event: ClipboardEvent) => {
+      handleCodeBlockClipboardEvent(event, editor, true);
+    };
+
+    container.addEventListener('copy', onCopy, true);
+    container.addEventListener('cut', onCut, true);
+    return () => {
+      container.removeEventListener('copy', onCopy, true);
+      container.removeEventListener('cut', onCut, true);
+    };
   }, [editor]);
 
   const handleChange = useCallback(async () => {
@@ -187,19 +212,21 @@ export default function App() {
 
   return (
     <>
-      <BlockNoteView editor={editor} onChange={handleChange} theme={theme}>
-        <SuggestionMenuController
-          triggerCharacter="/"
-          getItems={async (query) => [
-            ...getDefaultReactSlashMenuItems(editor),
-            mermaidSlashItem,
-            imageSlashItem,
-            ...dateSlashItems,
-          ].filter((item) =>
-            item.title.toLowerCase().includes(query.toLowerCase())
-          )}
-        />
-      </BlockNoteView>
+      <div ref={editorContainerRef}>
+        <BlockNoteView editor={editor} onChange={handleChange} theme={theme}>
+          <SuggestionMenuController
+            triggerCharacter="/"
+            getItems={async (query) => [
+              ...getDefaultReactSlashMenuItems(editor),
+              mermaidSlashItem,
+              imageSlashItem,
+              ...dateSlashItems,
+            ].filter((item) =>
+              item.title.toLowerCase().includes(query.toLowerCase())
+            )}
+          />
+        </BlockNoteView>
+      </div>
 
       {showDatePicker && (
         <div style={overlayStyle}>
