@@ -78,6 +78,18 @@ export default function App() {
         document.documentElement.setAttribute('data-theme', message.theme);
         return;
       }
+      if (message.type === 'settingsChange') {
+        const rootEl = document.documentElement;
+        rootEl.style.setProperty('--editor-max-width', message.settings.maxWidth);
+        rootEl.style.setProperty('--editor-font-size', message.settings.fontSize);
+        rootEl.style.setProperty('--editor-line-height', String(message.settings.lineHeight));
+        if (message.settings.fontFamily) {
+          rootEl.style.setProperty('--editor-font-family', message.settings.fontFamily);
+        } else {
+          rootEl.style.removeProperty('--editor-font-family');
+        }
+        return;
+      }
       if (message.type !== 'update') {
         return;
       }
@@ -229,27 +241,27 @@ export default function App() {
       </div>
 
       {showDatePicker && (
-        <div style={overlayStyle}>
-          <div style={modalStyle}>
-            <p style={{ margin: '0 0 12px 0', fontWeight: 600, fontSize: 15 }}>Pick a Date</p>
+        <div className="date-picker-overlay">
+          <div className="date-picker-modal">
+            <p className="date-picker-title">Pick a Date</p>
             <input
               type="date"
               value={pickedDate}
               onChange={(e) => setPickedDate(e.target.value)}
               autoFocus
-              style={dateInputStyle}
+              className="date-picker-input"
             />
-            <div style={{ marginTop: 14, display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+            <div className="date-picker-button-group">
               <button
                 onClick={() => { setShowDatePicker(false); setPickedDate(''); }}
-                style={cancelBtnStyle}
+                className="date-picker-btn-cancel"
               >
                 Cancel
               </button>
               <button
                 onClick={handleInsertPickedDate}
                 disabled={!pickedDate}
-                style={insertBtnStyle(!!pickedDate)}
+                className="date-picker-btn-insert"
               >
                 Insert
               </button>
@@ -261,48 +273,3 @@ export default function App() {
   );
 }
 
-const overlayStyle: React.CSSProperties = {
-  position: 'fixed',
-  inset: 0,
-  background: 'rgba(0,0,0,0.25)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  zIndex: 9999,
-};
-
-const modalStyle: React.CSSProperties = {
-  background: '#fff',
-  borderRadius: 10,
-  padding: '20px 24px',
-  minWidth: 280,
-  boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
-};
-
-const dateInputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '8px 10px',
-  fontSize: 14,
-  border: '1px solid #ddd',
-  borderRadius: 6,
-  boxSizing: 'border-box',
-};
-
-const cancelBtnStyle: React.CSSProperties = {
-  padding: '7px 16px',
-  borderRadius: 6,
-  border: '1px solid #ddd',
-  background: '#fff',
-  cursor: 'pointer',
-  fontSize: 13,
-};
-
-const insertBtnStyle = (enabled: boolean): React.CSSProperties => ({
-  padding: '7px 16px',
-  borderRadius: 6,
-  border: 'none',
-  background: enabled ? '#2563eb' : '#93c5fd',
-  color: '#fff',
-  cursor: enabled ? 'pointer' : 'not-allowed',
-  fontSize: 13,
-});

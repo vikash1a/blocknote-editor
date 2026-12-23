@@ -42,6 +42,19 @@ class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       });
     };
 
+    const sendSettings = () => {
+      const config = vscode.workspace.getConfiguration('blocknote-editor');
+      webviewPanel.webview.postMessage({
+        type: 'settingsChange',
+        settings: {
+          maxWidth: config.get<string>('maxWidth', '860px'),
+          fontSize: config.get<string>('fontSize', '16px'),
+          lineHeight: config.get<number>('lineHeight', 1.625),
+          fontFamily: config.get<string>('fontFamily', ''),
+        },
+      });
+    };
+
     const sendContent = () => {
       webviewPanel.webview.postMessage({
         type: 'update',
@@ -53,6 +66,7 @@ class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       if (message.type === 'ready') {
         // Webview signals it's mounted and listening — safe to send content now
         sendTheme();
+        sendSettings();
         sendContent();
       } else if (message.type === 'resolveImagePath') {
         const rawPath: string = message.path;
@@ -102,10 +116,18 @@ class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       sendTheme();
     });
 
+    // Listen for settings changes
+    const configChangeSubscription = vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('blocknote-editor')) {
+        sendSettings();
+      }
+    });
+
     webviewPanel.onDidDispose(() => {
       changeSubscription.dispose();
       viewStateSubscription.dispose();
       themeChangeSubscription.dispose();
+      configChangeSubscription.dispose();
     });
   }
 

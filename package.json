@@ -30,7 +30,32 @@
         ],
         "priority": "default"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "BlockNote Editor",
+      "properties": {
+        "blocknote-editor.maxWidth": {
+          "type": "string",
+          "default": "860px",
+          "description": "Maximum width of the document editor content (e.g., '800px', '100%')."
+        },
+        "blocknote-editor.fontSize": {
+          "type": "string",
+          "default": "16px",
+          "description": "Base font size for the editor content (e.g., '15px', '16px')."
+        },
+        "blocknote-editor.lineHeight": {
+          "type": "number",
+          "default": 1.625,
+          "description": "Line height for the editor text."
+        },
+        "blocknote-editor.fontFamily": {
+          "type": "string",
+          "default": "",
+          "description": "Custom font family for editor prose. If empty, uses standard VS Code markdown font settings."
+        }
+      }
+    }
   },
   "scripts": {
     "compile": "webpack --mode development",

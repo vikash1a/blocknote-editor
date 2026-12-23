@@ -45,6 +45,48 @@ export const mermaidBlockSpec = createReactBlockSpec(
 
       useEffect(() => {
         if (!localSource.trim()) { setSvg(''); setError(''); return; }
+
+        // Determine VS Code theme kind and dynamically configure mermaid layout variables
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: 'loose',
+          theme: isDark ? 'dark' : 'base',
+          themeVariables: isDark ? {
+            background: '#161b22',
+            primaryColor: '#21262d',
+            primaryTextColor: '#c9d1d9',
+            primaryBorderColor: '#30363d',
+            lineColor: '#8b949e',
+            secondaryColor: '#30363d',
+            tertiaryColor: '#0d1117',
+            edgeLabelBackground: '#161b22',
+            clusterBkg: '#21262d',
+            clusterBorder: '#30363d',
+            nodeBorder: '#30363d',
+            mainBkg: '#21262d',
+            actorBkg: '#21262d',
+            actorBorder: '#30363d',
+            actorTextColor: '#c9d1d9',
+            signalColor: '#8b949e',
+            signalTextColor: '#c9d1d9',
+          } : {
+            primaryColor: '#e0e7ff',
+            primaryTextColor: '#1e1b4b',
+            primaryBorderColor: '#818cf8',
+            lineColor: '#6366f1',
+            secondaryColor: '#fce7f3',
+            tertiaryColor: '#f0fdf4',
+            tertiaryBorderColor: '#86efac',
+            edgeLabelBackground: '#ffffff',
+            clusterBkg: '#f8fafc',
+            clusterBorder: '#cbd5e1',
+            titleColor: '#0f172a',
+            nodeBorder: '#818cf8',
+            mainBkg: '#e0e7ff',
+          }
+        });
+
         const id = `mn${block.id.replace(/-/g, '')}`;
         mermaid.render(id, localSource)
           .then(({ svg: s, bindFunctions }) => {
@@ -65,20 +107,20 @@ export const mermaidBlockSpec = createReactBlockSpec(
       };
 
       return (
-        <div contentEditable={false} style={containerStyle}>
+        <div contentEditable={false} className="mermaid-block-container">
           {svg && (
             <div
               ref={diagramRef}
               dangerouslySetInnerHTML={{ __html: svg }}
-              style={diagramStyle}
+              className="mermaid-diagram-area"
             />
           )}
-          {error && <div style={errorStyle}>{error}</div>}
+          {error && <div className="mermaid-error-area">{error}</div>}
 
-          <div style={toolbarStyle}>
+          <div className="mermaid-toolbar">
             <button
               onClick={() => setShowSource((v) => !v)}
-              style={toggleBtnStyle}
+              className="mermaid-toggle-btn"
             >
               {showSource ? '▲ Hide source' : '✎ Edit source'}
             </button>
@@ -89,7 +131,7 @@ export const mermaidBlockSpec = createReactBlockSpec(
               value={localSource}
               onChange={(e) => setLocalSource(e.target.value)}
               onBlur={handleBlur}
-              style={textareaStyle}
+              className="mermaid-textarea"
               spellCheck={false}
               rows={Math.max(3, localSource.split('\n').length)}
               autoFocus
@@ -120,57 +162,3 @@ export const mermaidBlockSpec = createReactBlockSpec(
   }
 );
 
-const containerStyle: React.CSSProperties = {
-  border: '1px solid #e0e0e0',
-  borderRadius: 6,
-  overflow: 'hidden',
-  width: '100%',
-};
-
-const diagramStyle: React.CSSProperties = {
-  padding: '16px',
-  background: '#fff',
-  textAlign: 'center',
-};
-
-const toolbarStyle: React.CSSProperties = {
-  display: 'flex',
-  justifyContent: 'flex-end',
-  padding: '4px 8px',
-  background: '#f9f9f9',
-  borderTop: '1px solid #e0e0e0',
-};
-
-const toggleBtnStyle: React.CSSProperties = {
-  fontSize: 11,
-  color: '#666',
-  background: 'none',
-  border: 'none',
-  cursor: 'pointer',
-  padding: '2px 6px',
-  borderRadius: 4,
-};
-
-const errorStyle: React.CSSProperties = {
-  padding: '8px 12px',
-  color: '#c0392b',
-  fontSize: 12,
-  background: '#fef0f0',
-  borderTop: '1px solid #e0e0e0',
-  fontFamily: 'monospace',
-};
-
-const textareaStyle: React.CSSProperties = {
-  width: '100%',
-  display: 'block',
-  fontFamily: 'monospace',
-  fontSize: 12,
-  padding: '8px 12px',
-  background: '#f5f5f5',
-  border: 'none',
-  borderTop: '1px solid #e0e0e0',
-  resize: 'vertical',
-  outline: 'none',
-  boxSizing: 'border-box',
-  color: '#333',
-};
