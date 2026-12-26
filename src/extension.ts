@@ -47,7 +47,7 @@ class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       webviewPanel.webview.postMessage({
         type: 'settingsChange',
         settings: {
-          maxWidth: config.get<string>('maxWidth', '860px'),
+          maxWidth: config.get<string>('maxWidth', '100%'),
           fontSize: config.get<string>('fontSize', '16px'),
           lineHeight: config.get<number>('lineHeight', 1.625),
           fontFamily: config.get<string>('fontFamily', ''),

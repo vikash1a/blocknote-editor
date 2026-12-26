@@ -18,39 +18,69 @@ const DEFAULT_FONT_FAMILY =
   '"Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
 const LIGHT_THEME_VARIABLES = {
-  primaryColor: '#e0e7ff',
-  primaryTextColor: '#1e1b4b',
-  primaryBorderColor: '#818cf8',
-  lineColor: '#6366f1',
-  secondaryColor: '#fce7f3',
-  tertiaryColor: '#f0fdf4',
-  tertiaryBorderColor: '#86efac',
+  background: '#fafbfc',
+  fontSize: '14px',
+  strokeWidth: '1.5px',
+  mainBkg: '#f8fafc',
+  primaryColor: '#eef2ff',
+  primaryTextColor: '#0f172a',
+  primaryBorderColor: '#6366f1',
+  secondaryColor: '#f1f5f9',
+  secondaryTextColor: '#0f172a',
+  secondaryBorderColor: '#94a3b8',
+  tertiaryColor: '#f8fafc',
+  tertiaryTextColor: '#1e293b',
+  tertiaryBorderColor: '#cbd5e1',
+  lineColor: '#475569',
+  arrowheadColor: '#334155',
+  textColor: '#0f172a',
+  nodeBorder: '#6366f1',
+  nodeTextColor: '#0f172a',
   edgeLabelBackground: '#ffffff',
-  clusterBkg: '#f8fafc',
-  clusterBorder: '#cbd5e1',
+  clusterBkg: '#f1f5f9',
+  clusterBorder: '#94a3b8',
   titleColor: '#0f172a',
-  nodeBorder: '#818cf8',
-  mainBkg: '#e0e7ff',
+  actorBkg: '#ffffff',
+  actorBorder: '#475569',
+  actorTextColor: '#0f172a',
+  actorLineColor: '#94a3b8',
+  signalColor: '#334155',
+  signalTextColor: '#0f172a',
+  labelBoxBkgColor: '#f1f5f9',
+  labelBoxBorderColor: '#94a3b8',
+  labelTextColor: '#0f172a',
+  loopTextColor: '#334155',
+  noteBkgColor: '#fef9c3',
+  noteBorderColor: '#ca8a04',
+  noteTextColor: '#1e293b',
+  attributeBackgroundColorOdd: '#ffffff',
+  attributeBackgroundColorEven: '#f8fafc',
 };
 
 const DARK_THEME_VARIABLES = {
   background: '#161b22',
+  fontSize: '14px',
+  strokeWidth: '1.5px',
   primaryColor: '#21262d',
-  primaryTextColor: '#c9d1d9',
-  primaryBorderColor: '#30363d',
-  lineColor: '#8b949e',
-  secondaryColor: '#30363d',
+  primaryTextColor: '#e6edf3',
+  primaryBorderColor: '#6e7681',
+  lineColor: '#9ca3af',
+  arrowheadColor: '#9ca3af',
+  secondaryColor: '#2d333b',
+  secondaryTextColor: '#e6edf3',
   tertiaryColor: '#0d1117',
   edgeLabelBackground: '#161b22',
-  clusterBkg: '#21262d',
-  clusterBorder: '#30363d',
-  nodeBorder: '#30363d',
+  clusterBkg: '#1c2128',
+  clusterBorder: '#444c56',
+  nodeBorder: '#6e7681',
+  nodeTextColor: '#e6edf3',
   mainBkg: '#21262d',
   actorBkg: '#21262d',
-  actorBorder: '#30363d',
-  actorTextColor: '#c9d1d9',
-  signalColor: '#8b949e',
-  signalTextColor: '#c9d1d9',
+  actorBorder: '#6e7681',
+  actorTextColor: '#e6edf3',
+  actorLineColor: '#484f58',
+  signalColor: '#9ca3af',
+  signalTextColor: '#e6edf3',
 };
 
 let lastInitKey = '';
@@ -83,18 +113,25 @@ function ensureMermaidInitialized(theme: ThemeKind, fontFamily: string): void {
     startOnLoad: false,
     securityLevel: 'loose',
     suppressErrorRendering: true,
-    look: 'neo',
     theme: theme === 'dark' ? 'dark' : 'base',
     fontFamily,
+    fontSize: 14,
     themeVariables: {
       fontFamily,
       ...(theme === 'dark' ? DARK_THEME_VARIABLES : LIGHT_THEME_VARIABLES),
     },
     flowchart: {
+      curve: 'basis',
       nodeSpacing: 40,
       rankSpacing: 50,
       padding: 14,
       subGraphTitleMargin: { top: 8, bottom: 12 },
+    },
+    sequence: {
+      actorMargin: 50,
+      messageMargin: 36,
+      diagramMarginY: 16,
+      boxMargin: 10,
     },
   });
 }
@@ -333,6 +370,7 @@ function MermaidExpandModal({
   const [isDragging, setIsDragging] = useState(false);
   const viewportRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const naturalSize = parseSvgDimensions(svg);
 
   const fitToViewport = useCallback(() => {
     const viewport = viewportRef.current;
@@ -341,13 +379,12 @@ function MermaidExpandModal({
       setPan({ x: 0, y: 0 });
       return;
     }
-    const { width, height } = parseSvgDimensions(svg);
     const availableW = Math.max(100, viewport.clientWidth - 48);
     const availableH = Math.max(100, viewport.clientHeight - 48);
-    const fitZoom = clampZoom(Math.min(availableW / width, availableH / height, 2));
+    const fitZoom = clampZoom(Math.min(availableW / naturalSize.width, availableH / naturalSize.height, 2));
     setZoom(fitZoom);
     setPan({ x: 0, y: 0 });
-  }, [svg]);
+  }, [naturalSize.width, naturalSize.height]);
 
   useEffect(() => {
     fitToViewport();
@@ -534,7 +571,9 @@ function MermaidExpandModal({
           <div
             className="mermaid-modal-stage"
             style={{
-              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+              width: `${Math.round(naturalSize.width * zoom)}px`,
+              height: `${Math.round(naturalSize.height * zoom)}px`,
+              transform: `translate(${pan.x}px, ${pan.y}px)`,
             }}
             dangerouslySetInnerHTML={{ __html: svg }}
           />

@@ -8,6 +8,7 @@ import { BlockNoteView } from '@blocknote/mantine';
 import {
   BlockNoteSchema,
   defaultBlockSpecs,
+  defaultInlineContentSpecs,
 } from '@blocknote/core';
 import { createHighlighter, createJavaScriptRegexEngine } from 'shiki';
 import { mermaidBlockSpec } from './MermaidBlock';
@@ -16,6 +17,11 @@ import {
   createCopyableCodeBlockSpec,
   handleCodeBlockClipboardEvent,
 } from './codeBlockSpec';
+import {
+  mathInlineSpec,
+  protectMathInMarkdown,
+  hydrateMathInBlocks,
+} from './mathInlineSpec';
 import { vscode } from './vscodeApi';
 import '@blocknote/mantine/style.css';
 import './styles.css';
@@ -55,6 +61,10 @@ const schema = BlockNoteSchema.create({
           engine: createJavaScriptRegexEngine(),
         }),
     }),
+  },
+  inlineContentSpecs: {
+    ...defaultInlineContentSpecs,
+    math: mathInlineSpec,
   },
 });
 
@@ -99,7 +109,13 @@ export default function App() {
       }
       isInternalUpdate.current = true;
       try {
-        const blocks = await editor.tryParseMarkdownToBlocks(message.content as string);
+        const { markdown: protectedMarkdown, tokens } = protectMathInMarkdown(
+          message.content as string
+        );
+        const parsedBlocks = await editor.tryParseMarkdownToBlocks(protectedMarkdown);
+        const blocks = tokens.size > 0
+          ? hydrateMathInBlocks(parsedBlocks, tokens)
+          : parsedBlocks;
         editor.replaceBlocks(editor.document, blocks);
       } finally {
         setTimeout(() => { isInternalUpdate.current = false; }, 150);
