@@ -353,17 +353,29 @@ body {
   background-color: var(--mermaid-bg) !important;
   display: flex !important;
   justify-content: center !important;
+  overflow-x: auto !important;
+  cursor: zoom-in !important;
 }
 .mermaid-diagram-area svg {
   background: transparent !important;
   max-width: 100% !important;
+  height: auto !important;
 }
 .mermaid-toolbar {
   display: flex !important;
-  justify-content: flex-end !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
   padding: 6px 12px !important;
   background-color: var(--mermaid-toolbar-bg) !important;
   border-top: 1px solid var(--block-border) !important;
+}
+.mermaid-toolbar-group {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex-wrap: wrap !important;
 }
 .mermaid-toggle-btn {
   font-size: 11px !important;
@@ -377,10 +389,22 @@ body {
   display: flex !important;
   align-items: center !important;
   gap: 4px !important;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.mermaid-toggle-btn:hover {
+.mermaid-toggle-btn:hover:not(:disabled) {
   background-color: var(--block-hover-bg) !important;
+}
+.mermaid-toggle-btn:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+.mermaid-toggle-btn[data-feedback="copied"],
+.mermaid-toggle-btn[data-feedback="downloaded"],
+.mermaid-toggle-btn[data-feedback="svg-fallback"] {
+  color: var(--vscode-testing-iconPassed, #2ea043) !important;
+}
+.mermaid-toggle-btn[data-feedback="failed"] {
+  color: #c0392b !important;
 }
 .mermaid-error-area {
   padding: 10px 14px !important;
@@ -390,6 +414,81 @@ body {
   border-top: 1px solid var(--block-border) !important;
   font-family: var(--mono-font) !important;
   line-height: 1.4 !important;
+  white-space: pre-wrap !important;
+}
+.mermaid-modal-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  background-color: rgba(0, 0, 0, 0.65) !important;
+  backdrop-filter: blur(3px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 24px !important;
+  z-index: 10000 !important;
+  animation: fadeIn 0.15s ease-out;
+}
+.mermaid-modal-content {
+  width: min(94vw, 1600px) !important;
+  height: min(90vh, 1000px) !important;
+  background-color: var(--mermaid-bg) !important;
+  border: 1px solid var(--block-border) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--modal-shadow) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  animation: scaleIn 0.15s ease-out;
+}
+.mermaid-modal-header {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 8px 12px !important;
+  background-color: var(--mermaid-toolbar-bg) !important;
+  border-bottom: 1px solid var(--block-border) !important;
+  flex-shrink: 0 !important;
+}
+.mermaid-modal-group {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+.mermaid-zoom-readout {
+  min-width: 48px !important;
+  justify-content: center !important;
+  font-family: var(--mono-font) !important;
+}
+.mermaid-modal-close {
+  font-size: 13px !important;
+}
+.mermaid-modal-viewport {
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: grab !important;
+  user-select: none !important;
+  touch-action: none !important;
+  background-color: var(--mermaid-bg) !important;
+}
+.mermaid-modal-viewport.is-dragging {
+  cursor: grabbing !important;
+}
+.mermaid-modal-stage {
+  transform-origin: center center !important;
+  will-change: transform !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.mermaid-modal-stage svg {
+  max-width: none !important;
+  max-height: none !important;
+  background: transparent !important;
 }
 .mermaid-textarea {
   width: 100% !important;
